@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RecordPlayer</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+  :root {
+    --bg: #010e02; --plinth: #0b1011; --plinth-edge: #2a3b3f; --platter: #0b1011;
+    --accent: #41e34c; --fg: #e8eeee; --muted: #8fa3a5; --line: #2a3b3f;
+    --font-display: "Space Grotesk", system-ui, sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: dark;
+  }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 24px 40px;
+  }
+  .wrap { width: min(100%, 683px); margin-inline: auto; display: flex; flex-direction: column; gap: 20px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  h1 { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
+  #status { margin: 0; color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
+  .stage { container-type: inline-size; position: relative; width: 100%; aspect-ratio: 1; background: var(--plinth); border-radius: 4%;
+    box-shadow: inset 0 0 0 1px var(--plinth-edge), 0 18px 40px rgba(0, 237, 51, 0.45); overflow: hidden; }
+  .platter { position: absolute; left: 1cqw; top: 8cqw; width: 84cqw; aspect-ratio: 1; border-radius: 50%; background: var(--platter); box-shadow: inset 0 0 0 .6cqw var(--plinth-edge); }
+  .record { position: absolute; left: 3cqw; top: 10cqw; width: 80cqw; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, transparent 0 30%, #000 30.4% 31.4%, transparent 31.8%),
+      radial-gradient(circle at 50% 50%, transparent 0 44%, #000 44.3% 45.2%, transparent 45.6%),
+      repeating-radial-gradient(circle at 50% 50%, #0a0b0c 0 .35cqw, #141718 .35cqw .5cqw);
+    box-shadow: 0 0 0 .3cqw #000, 0 1.5cqw 3cqw rgba(0,0,0,.55); will-change: transform; }
+  .label { position: absolute; inset: 34%; border-radius: 50%; background-image: url("Gorillaz.jpeg"); background-size: 130%; background-position: center; background-repeat: no-repeat;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 3.2cqw 0 3cqw;
+    color: #14201f; font-family: var(--font-display); font-weight: 700; font-size: 1.7cqw; letter-spacing: .12em; text-transform: uppercase; }
+  .label span:last-child { font-size: 1.4cqw; font-weight: 500; letter-spacing: .08em; }
+  .spindle { position: absolute; left: 42.4cqw; top: 49.4cqw; width: 1.2cqw; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f2f6f6, #8a9a9c); }
+  .sheen { position: absolute; left: 3cqw; top: 10cqw; width: 80cqw; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+    background: conic-gradient(from 25deg, transparent 0 7%, rgba(255,255,255,.11) 12%, transparent 19% 52%, rgba(255,255,255,.08) 62%, transparent 70%); }
+  .arm { position: absolute; left: 86cqw; top: 14cqw; width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
+  .tube { position: absolute; left: -.7cqw; top: 0; width: 1.4cqw; height: 56cqw; border-radius: 1cqw; background: linear-gradient(90deg, #8c9b9d, #e5ecec 45%, #6a7a7c); box-shadow: .6cqw .8cqw 1.2cqw rgba(0,0,0,.4); }
+  .head { position: absolute; left: -1.7cqw; top: 55cqw; width: 3.4cqw; height: 5cqw; border-radius: .6cqw; background: linear-gradient(90deg, #aebbbc, #e6eded); }
+  .cw { position: absolute; left: -2cqw; top: -10cqw; width: 4cqw; height: 7cqw; border-radius: .8cqw; background: #2c3c3f; box-shadow: inset 0 0 0 1px #3b4f53; }
+  .pivot { position: absolute; left: 86cqw; top: 14cqw; width: 9cqw; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
+    background: radial-gradient(circle at 35% 30%, #4a6064, #1d2a2d 70%); box-shadow: 0 0 0 .6cqw var(--plinth-edge), 0 1cqw 2cqw rgba(0,0,0,.5); }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .play { flex: 1 1 200px; min-height: 48px; padding: 0 22px; border: 0; border-radius: 10px; background: var(--accent); color: #1a1405; font-family: var(--font-display); font-weight: 700; font-size: 1rem; }
+  .play[aria-pressed="true"] { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+  .group { display: inline-flex; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+  .seg { min-height: 48px; min-width: 64px; padding: 0 16px; border: 0; background: transparent; color: var(--muted); }
+  .seg[aria-pressed="true"] { background: var(--plinth-edge); color: var(--fg); }
+  .vol { flex: 1 1 100%; display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .85rem; }
+  .vol input { flex: 1; min-width: 0; accent-color: var(--accent); }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Gorillaz - She's My Collar</h1>
+    <p id="status" aria-live="polite">Stopped</p>
+  </header>
+
+  <div class="stage">
+    <div class="platter"></div>
+    <div class="record" id="record"><div class="label"></div></div>
+    <div class="sheen"></div><div class="spindle"></div>
+    <div class="arm" id="arm"><div class="tube"></div><div class="head"></div><div class="cw"></div></div>
+    <div class="pivot"></div>
+  </div>
+
+  <section class="controls" aria-label="Deck controls">
+    <button class="play" id="play" type="button" aria-pressed="false">Drop the needle</button>
+    <div class="group" role="group" aria-label="Speed">
+      <button class="seg" type="button" data-rpm="33" aria-pressed="true">33</button>
+      <button class="seg" type="button" data-rpm="45" aria-pressed="false">45</button>
+    </div>
+    <label class="vol" for="vol"><span>Volume</span><input id="vol" type="range" min="0" max="100" value="70"></label>
+  </section>
+
+  <!-- ===== YOUR DEFAULT SONG: change the src below =====
+       Put song.mp3 in the same folder as this HTML file, or use a full link (https://.../song.mp3). -->
+  <audio id="track" src="Gorillaz - She's My Collar [HQ].mp3" loop preload="auto"></audio>
+</main>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var rec = $('record'), arm = $('arm'), playBtn = $('play'), statusEl = $('status'), track = $('track');
+  var playing = false, rpm = 33;
+
+  track.volume = 0.7;
+  try { track.preservesPitch = false; track.mozPreservesPitch = false; track.webkitPreservesPitch = false; } catch (e) {}
+  function applyRate() { track.playbackRate = rpm === 45 ? 45 / (100 / 3) : 1; }
+
+  function setPlaying(on) {
+    playing = on;
+    playBtn.textContent = on ? 'Lift the needle' : 'Drop the needle';
+    playBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    statusEl.textContent = on ? 'Playing' : 'Stopped';
+  }
+  track.addEventListener('error', function () {
+    setPlaying(false);
+    statusEl.textContent = 'Song not found. Check the src of the audio tag.';
+  });
+  playBtn.addEventListener('click', function () {
+    if (playing) { track.pause(); setPlaying(false); return; }
+    applyRate();
+    var p = track.play();
+    setPlaying(true);
+    if (p && p.catch) p.catch(function () { setPlaying(false); statusEl.textContent = 'Could not play. Check the song file.'; });
+  });
+  document.querySelectorAll('.seg').forEach(function (b) {
+    b.addEventListener('click', function () {
+      rpm = parseInt(b.getAttribute('data-rpm'), 10);
+      document.querySelectorAll('.seg').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      applyRate();
+    });
+  });
+  $('vol').addEventListener('input', function (e) { track.volume = e.target.value / 100; });
+
+  var angle = 0, omega = 0, armA = 0, last = performance.now();
+  function frame(now) {
+    var dt = Math.min((now - last) / 1000, 0.05); last = now;
+    var target = playing ? (rpm === 33 ? 100 / 3 : 45) * 6 : 0;
+    omega += (target - omega) * (1 - Math.exp(-dt * (playing ? 1.4 : 0.9)));
+    if (!playing && omega < 0.05) omega = 0;
+    angle = (angle + omega * dt) % 360;
+    rec.style.transform = 'rotate(' + angle.toFixed(2) + 'deg)';
+    var frac = track.duration && isFinite(track.duration) ? track.currentTime / track.duration : 0;
+    var aT = playing ? 16 + Math.min(frac, 1) * 14 : 0;
+    armA += (aT - armA) * (1 - Math.exp(-dt * 2.2));
+    arm.style.transform = 'rotate(' + armA.toFixed(2) + 'deg)';
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
